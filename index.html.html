@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Gestão Rep PRO</title>
+  <style>
+    :root { --primary: #10b981; --primary-dark: #059669; --accent: #f59e0b; --bg: #050505; --card: #121216; --input: #1c1c22; --text: #f8fafc; --muted: #94a3b8; --border: #27272a; --danger: #ef4444; --success: #22c55e; }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 95px; font-size: 16px; }
+    header { background: #0a0a0c; border-bottom: 1px solid var(--border); color: #fff; padding: 16px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 10; }
+    header h1 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -0.3px; }
+    .badge { font-size: 12px; background: rgba(16, 185, 129, 0.15); color: var(--primary); border: 1px solid rgba(16, 185, 129, 0.35); padding: 4px 10px; border-radius: 20px; font-weight: 800; }
+    .container { padding: 14px; max-width: 600px; margin: 0 auto; }
+    .card { background: var(--card); border-radius: 16px; padding: 16px; margin-bottom: 14px; border: 1px solid var(--border); box-shadow: 0 4px 14px rgba(0,0,0,0.5); }
+    .card h2 { margin: 0 0 12px 0; font-size: 17px; font-weight: 800; color: #fff; display: flex; justify-content: space-between; align-items: center; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .kpi { background: var(--input); padding: 13px; border-radius: 12px; border: 1px solid var(--border); }
+    .kpi span { display: block; font-size: 13px; color: var(--muted); font-weight: 700; margin-bottom: 4px; }
+    .kpi strong { font-size: 20px; font-weight: 800; color: #fff; }
+    .kpi.green strong { color: var(--success); }
+    .kpi.red strong { color: var(--danger); }
+    label { display: block; font-size: 14px; font-weight: 700; margin: 10px 0 5px; color: var(--muted); }
+    input, select { width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 10px; font-size: 16px; background: var(--input); color: #fff; font-weight: 600; }
+    input:focus, select:focus { outline: none; border-color: var(--primary); }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: 100%; padding: 14px; border: none; border-radius: 12px; font-size: 16px; font-weight: 800; letter-spacing: 0.3px; cursor: pointer; margin-top: 12px; }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: #050505; }
+    .btn-voice { background: #27272a; color: #fff; border: 1px solid #3f3f46; }
+    .btn-outline { background: var(--input); border: 1px solid var(--border); color: #fff; padding: 10px; font-size: 14px; font-weight: 700; margin-top: 8px; }
+    .btn-sm { padding: 8px 12px; font-size: 13px; font-weight: 800; width: auto; margin-top: 0; border-radius: 8px; }
+    .rate-pills { display: flex; gap: 6px; margin-top: 6px; }
+    .rate-pill { flex: 1; padding: 10px 0; text-align: center; border-radius: 10px; border: 1px solid var(--border); background: var(--input); color: var(--muted); font-weight: 800; font-size: 15px; cursor: pointer; }
+    .rate-pill.active { background: var(--primary); color: #050505; border-color: var(--primary); }
+    .list-item { padding: 12px 0; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .list-item:last-child { border-bottom: none; }
+    .tag { display: inline-block; font-size: 12px; padding: 3px 9px; border-radius: 8px; background: rgba(16, 185, 129, 0.15); color: var(--primary); font-weight: 800; }
+    .alert-box { background: rgba(245, 158, 11, 0.15); border-left: 4px solid var(--accent); color: #fde68a; padding: 12px; border-radius: 8px; font-size: 14px; font-weight: 700; margin-bottom: 8px; }
+    nav { position: fixed; bottom: 0; left: 0; right: 0; background: #0a0a0c; border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 10px 0; z-index: 999; }
+    nav button { background: none; border: none; color: var(--muted); font-size: 13px; font-weight: 700; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; flex: 1; }
+    nav button.active { color: var(--primary); font-weight: 800; }
+    nav button span.icon { font-size: 22px; }
+    .tab { display: none; }
+    .tab.active { display: block; }
+  </style>
+</head>
+<body>
+<header><h1>Minha Representação</h1><span class="badge">PRO DARK</span></header>
+<div class="container">
+  <div id="tab-home" class="tab active">
+    <div class="card">
+      <h2>Assistente Rápido</h2>
+      <div style="display:flex;gap:8px;">
+        <input type="text" id="vozHome" placeholder="Ex: Pedido 2500 Perola cliente Silva" />
+        <button class="btn btn-voice" style="width:auto;margin-top:0;padding:0 14px;" onclick="ouvirPara('vozHome', 'home')">🎤</button>
+        <button class="btn btn-primary" style="width:auto;margin-top:0;padding:0 16px;" onclick="processarTexto('vozHome', 'home')">OK</button>
+      </div>
+      <div id="fb-home" style="font-size:13px;margin-top:8px;color:var(--primary);font-weight:700;"></div>
+    </div>
+    <div class="card">
+      <h2>Resultado do Mês</h2>
+      <div class="grid-2">
+        <div class="kpi"><span>Total Vendido</span><strong id="kpiVendas">R$ 0,00</strong></div>
+        <div class="kpi green"><span>Comissões</span><strong id="kpiComissao">R$ 0,00</strong></div>
+        <div class="kpi red"><span>Despesas</span><strong id="kpiDespesas">R$ 0,00</strong></div>
+        <div class="kpi green"><span>Saldo Líquido</span><strong id="kpiLiquido">R$ 0,00</strong></div>
+      </div>
+    </div>
+    <div class="card"><h2>Comissões por Representada</h2><div id="resumoEmpresas" style="font-size:15px;"></div></div>
+    <div class="card"><h2>Alertas e Follow-ups</h2><div id="listaAlertas"></div></div>
+  </div>
+  <div id="tab-pedidos" class="tab">
+    <div class="card">
+      <h2>Ditar Pedido</h2>
+      <div style="display:flex;gap:8px;">
+        <input type="text" id="vozPed" placeholder="Ex: 3F 6% 1800 cliente Loja Central" />
+        <button class="btn btn-voice" style="width:auto;margin-top:0;padding:0 14px;" onclick="ouvirPara('vozPed', 'ped')">🎤</button>
+        <button class="btn btn-primary" style="width:auto;margin-top:0;padding:0 16px;" onclick="processarTexto('vozPed', 'ped')">OK</button>
+      </div>
+      <div id="fb-ped" style="font-size:13px;margin-top:8px;color:var(--primary);font-weight:700;"></div>
+    </div>
+    <div class="card">
+      <h2>Registrar Pedido Manual</h2>
+      <label>Representada</label>
+      <select id="pedEmpresa" onchange="atualizarRegraComissao()">
+        <option value="Metais Perola" data-rate="10">Metais Perola (10%)</option>
+        <option value="3F Fechaduras" data-rate="variable">3F Fechaduras (4% a 9%)</option>
+        <option value="Metalúrgica Loth" data-rate="5">Metalúrgica Loth (5%)</option>
+        <option value="Altrônic" data-rate="5">Altrônic (5%)</option>
+      </select>
+      <div id="box3F" style="display:none;">
+        <label>Percentual 3F Fechaduras (%)</label>
+        <div class="rate-pills" id="pills3F">
+          <div class="rate-pill" onclick="selecionarTaxa3F(4)">4%</div>
+          <div class="rate-pill active" onclick="selecionarTaxa3F(5)">5%</div>
+          <div class="rate-pill" onclick="selecionarTaxa3F(6)">6%</div>
+          <div class="rate-pill" onclick="selecionarTaxa3F(7)">7%</div>
+          <div class="rate-pill" onclick="selecionarTaxa3F(8)">8%</div>
+          <div class="rate-pill" onclick="selecionarTaxa3F(9)">9%</div>
+        </div>
+      </div>
+      <label>Cliente</label>
+      <input type="text" id="pedCliente" list="listaClientesDatalist" placeholder="Nome da loja ou cliente" />
+      <datalist id="listaClientesDatalist"></datalist>
+      <div class="grid-2">
+        <div><label>Valor Pedido (R$)</label><input type="number" id="pedValor" step="0.01" placeholder="0,00" oninput="calcularPreviaComissao()" /></div>
+        <div><label>Comissão</label><input type="text" id="pedComissaoPreview" readonly value="R$ 0,00 (10%)" style="font-weight:800;color:var(--success);" /></div>
+      </div>
+      <div class="grid-2">
+        <div><label>Data</label><input type="date" id="pedData" /></div>
+        <div><label>Follow-up em</label><select id="pedFollowup"><option value="0">Sem lembrete</option><option value="7">7 dias</option><option value="15">15 dias</option><option value="30" selected>30 dias</option></select></div>
+      </div>
+      <label>Observação</label><input type="text" id="pedObs" placeholder="Opcional" />
+      <button class="btn btn-primary" onclick="salvarPedido()">Salvar Pedido</button>
+    </div>
+    <div class="card">
+      <h2><span>Pedidos</span><select id="filtroEmpresa" onchange="renderizarTudo()" style="width:auto;padding:6px 10px;font-size:13px;font-weight:700;"><option value="TODAS">Todas</option><option value="Metais Perola">Metais Perola</option><option value="3F Fechaduras">3F Fechaduras</option><option value="Metalúrgica Loth">Metalúrgica Loth</option><option value="Altrônic">Altrônic</option></select></h2>
+      <div id="listaPedidos"></div>
+    </div>
+  </div>
+
+  <div id="tab-clientes" class="tab">
+    <div class="card">
+      <h2>Ditar Cliente</h2>
+      <div style="display:flex;gap:8px;">
+        <input type="text" id="vozCli" placeholder="Ex: Ferragens Central cidade Campo Largo" />
+        <button class="btn btn-voice" style="width:auto;margin-top:0;padding:0 14px;" onclick="ouvirPara('vozCli', 'cli')">🎤</button>
+        <button class="btn btn-primary" style="width:auto;margin-top:0;padding:0 16px;" onclick="processarTexto('vozCli', 'cli')">OK</button>
+      </div>
+      <div id="fb-cli" style="font-size:13px;margin-top:8px;color:var(--primary);font-weight:700;"></div>
+    </div>
+    <div class="card">
+      <h2>Cadastrar Cliente Manual</h2>
+      <label>Nome</label><input type="text" id="cliNome" placeholder="Ex: Ferragens Central" />
+      <div class="grid-2">
+        <div><label>Cidade</label><input type="text" id="cliCidade" placeholder="Cidade" /></div>
+        <div><label>WhatsApp (DDD)</label><input type="tel" id="cliFone" placeholder="41999999999" /></div>
+      </div>
+      <label>Endereço (para Rota)</label><input type="text" id="cliEndereco" placeholder="Rua, número, cidade" />
+      <button class="btn btn-primary" onclick="salvarCliente()">Salvar Cliente</button>
+    </div>
+    <div class="card"><h2>Carteira</h2><input type="text" id="buscaCliente" placeholder="Buscar cliente..." oninput="renderizarTudo()" style="margin-bottom:8px;" /><div id="listaClientes"></div></div>
+  </div>
+
+  <div id="tab-despesas" class="tab">
+    <div class="card">
+      <h2>Ditar Despesa</h2>
+      <div style="display:flex;gap:8px;">
+        <input type="text" id="vozDesp" placeholder="Ex: 150 combustível posto BR" />
+        <button class="btn btn-voice" style="width:auto;margin-top:0;padding:0 14px;" onclick="ouvirPara('vozDesp', 'desp')">🎤</button>
+        <button class="btn btn-primary" style="width:auto;margin-top:0;padding:0 16px;" onclick="processarTexto('vozDesp', 'desp')">OK</button>
+      </div>
+      <div id="fb-desp" style="font-size:13px;margin-top:8px;color:var(--primary);font-weight:700;"></div>
+    </div>
+    <div class="card">
+      <h2>Registrar Despesa Manual</h2>
+      <label>Categoria</label>
+      <select id="despCat"><option value="Combustível">Combustível</option><option value="Pedágio">Pedágio</option><option value="Alimentação">Alimentação</option><option value="Hospedagem">Hospedagem</option><option value="Manutenção">Manutenção</option><option value="Outros">Outros</option></select>
+      <div class="grid-2">
+        <div><label>Valor (R$)</label><input type="number" id="despValor" step="0.01" placeholder="0,00" /></div>
+        <div><label>Data</label><input type="date" id="despData" /></div>
+      </div>
+      <label>Descrição</label><input type="text" id="despDesc" placeholder="Ex: Posto" />
+      <button class="btn btn-primary" onclick="salvarDespesa()">Lançar Despesa</button>
+    </div>
+    <div class="card"><h2>Despesas</h2><div id="listaDespesas"></div></div>
+    <div class="card">
+      <h2>Backup</h2>
+      <button class="btn btn-outline" onclick="exportarBackup()">Baixar Backup (.json)</button>
+      <button class="btn btn-outline" onclick="exportarCSV()">Exportar Excel (.csv)</button>
+      <label style="margin-top:12px;">Restaurar (.json)</label>
+      <input type="file" accept=".json" onchange="importarBackup(event)" style="font-size:13px;padding:8px;" />
+    </div>
+  </div>
+</div>
+
+<nav>
+  <button class="active" onclick="mudarAba('home', this)"><span class="icon">🏠</span>Resumo</button>
+  <button onclick="mudarAba('pedidos', this)"><span class="icon">💰</span>Pedidos</button>
+  <button onclick="mudarAba('clientes', this)"><span class="icon">🏪</span>Clientes</button>
+  <button onclick="mudarAba('despesas', this)"><span class="icon">⛽</span>Despesas</button>
+</nav>
+<script>
+  let db = JSON.parse(localStorage.getItem('rep_crm_db')) || { pedidos: [], clientes: [], despesas: [] };
+  let taxa3FAtual = 5, recAtivo = null;
+  const salvarDB = () => { localStorage.setItem('rep_crm_db', JSON.stringify(db)); renderizarTudo(); };
+  const moeda = v => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  const hojeISO = () => new Date().toISOString().split('T')[0];
+  document.getElementById('pedData').value = hojeISO();
+  document.getElementById('despData').value = hojeISO();
+
+  function mudarAba(nome, btn) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + nome).classList.add('active');
+    btn.classList.add('active');
+  }
+  function obterTaxaAtual() {
+    const sel = document.getElementById('pedEmpresa'), r = sel.options[sel.selectedIndex].dataset.rate;
+    return r === 'variable' ? taxa3FAtual : Number(r);
+  }
+  function atualizarRegraComissao() {
+    document.getElementById('box3F').style.display = document.getElementById('pedEmpresa').value === '3F Fechaduras' ? 'block' : 'none';
+    calcularPreviaComissao();
+  }
+  function selecionarTaxa3F(t) {
+    taxa3FAtual = t;
+    document.querySelectorAll('#pills3F .rate-pill').forEach(p => p.classList.toggle('active', Number(p.innerText.replace('%','')) === t));
+    calcularPreviaComissao();
+  }
+  function calcularPreviaComissao() {
+    const v = Number(document.getElementById('pedValor').value || 0), t = obterTaxaAtual();
+    document.getElementById('pedComissaoPreview').value = moeda(v * t / 100) + ' (' + t + '%)';
+  }
+  function salvarPedido() {
+    const empresa = document.getElementById('pedEmpresa').value, cliente = document.getElementById('pedCliente').value.trim();
+    const valor = Number(document.getElementById('pedValor').value), data = document.getElementById('pedData').value || hojeISO();
+    const dias = Number(document.getElementById('pedFollowup').value), obs = document.getElementById('pedObs').value.trim();
+    if (!cliente || valor <= 0) return alert('Informe cliente e valor.');
+    const taxa = obterTaxaAtual(), comissao = valor * taxa / 100;
+    let dataFollowup = null;
+    if (dias > 0) { const d = new Date(data + 'T12:00:00'); d.setDate(d.getDate() + dias); dataFollowup = d.toISOString().split('T')[0]; }
+    db.pedidos.unshift({ id: Date.now(), empresa, cliente, valor, taxa, comissao, data, dataFollowup, obs });
+    if (!db.clientes.some(c => c.nome.toLowerCase() === cliente.toLowerCase())) db.clientes.push({ id: Date.now()+1, nome: cliente, cidade: '', fone: '', endereco: '' });
+    document.getElementById('pedCliente').value = ''; document.getElementById('pedValor').value = ''; document.getElementById('pedObs').value = '';
+    calcularPreviaComissao(); salvarDB(); alert('Pedido salvo!');
+  }
+  function excluirPedido(id) { if (confirm('Excluir?')) { db.pedidos = db.pedidos.filter(p => p.id !== id); salvarDB(); } }
+  function enviarPedidoWhatsApp(id) {
+    const p = db.pedidos.find(x => x.id === id); if (!p) return;
+    window.open('https://wa.me' + encodeURIComponent('Pedido *' + p.empresa + '*\nCliente: ' + p.cliente + '\nValor: ' + moeda(p.valor)), '_blank');
+  }
+  function abrirWhatsCliente(f) { window.open('https://wa.me' + f, '_blank'); }
+  function abrirMapaCliente(id) {
+    const c = db.clientes.find(x => x.id === id); if (!c) return;
+    window.open('https://google.com' + encodeURIComponent(c.endereco || (c.nome + ' ' + c.cidade)), '_blank');
+  }
+  function salvarCliente() {
+    const nome = document.getElementById('cliNome').value.trim(); if (!nome) return alert('Digite o nome.');
+    db.clientes.unshift({ id: Date.now(), nome, cidade: document.getElementById('cliCidade').value.trim(), fone: document.getElementById('cliFone').value.replace(/\D/g,''), endereco: document.getElementById('cliEndereco').value.trim() });
+    ['cliNome','cliCidade','cliFone','cliEndereco'].forEach(i => document.getElementById(i).value = '');
+    salvarDB();
+  }
+  function salvarDespesa() {
+    const valor = Number(document.getElementById('despValor').value); if (valor <= 0) return alert('Informe o valor.');
+    db.despesas.unshift({ id: Date.now(), cat: document.getElementById('despCat').value, valor, desc: document.getElementById('despDesc').value.trim(), data: document.getElementById('despData').value || hojeISO() });
+    document.getElementById('despValor').value = ''; document.getElementById('despDesc').value = '';
+    salvarDB();
+  }
+  function ouvirPara(inputId, tipo) {
+    const fb = document.getElementById('fb-' + tipo);
+    if (recAtivo) { try { recAtivo.abort(); } catch(e){} recAtivo = null; fb.innerText = 'Microfone parado.'; return; }
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { fb.innerText = 'Use o microfone do teclado.'; return; }
+    recAtivo = new SR(); recAtivo.lang = 'pt-BR'; fb.innerText = 'Ouvindo... Fale agora';
+    recAtivo.onresult = e => { const t = e.results[0][0].transcript; document.getElementById(inputId).value = t; processarTexto(inputId, tipo); };
+    recAtivo.onerror = () => { fb.innerText = 'Use o microfone do teclado.'; recAtivo = null; };
+    recAtivo.onend = () => { recAtivo = null; };
+    recAtivo.start();
+  }
+  function processarTexto(inputId, tipo) {
+    const inp = document.getElementById(inputId), texto = inp.value.trim(), fb = document.getElementById('fb-' + tipo);
+    if (!texto) return;
+    const t = texto.toLowerCase();
+    if (tipo === 'cli') {
+      const fone = (texto.replace(/\D/g,'').match(/\d{10,11}/) || [''])[0];
+      const cidade = t.includes('cidade ') ? texto.substring(t.indexOf('cidade ') + 7).split(/telefone|fone/i)[0].trim() : '';
+      const nome = texto.replace(/^cliente\s+/i,'').split(/cidade|telefone|fone/i)[0].trim();
+      db.clientes.unshift({ id: Date.now(), nome, cidade, fone, endereco: '' });
+      salvarDB(); fb.innerText = 'Cliente "' + nome + '" salvo!'; inp.value = ''; return;
+    }
+    const taxaM = t.match(/(\d+)\s*%/), numM = t.replace(/(\d+)\s*%/g,'').replace(/\./g,'').replace(',','.').match(/\d+(\.\d+)?/);
+    const valor = numM ? Number(numM[0]) : 0;
+    if (valor <= 0) { fb.innerText = 'Não identifiquei o valor em "' + texto + '"'; return; }
+    if (tipo === 'desp' || t.includes('despesa') || t.includes('gastei') || t.includes('combustível') || t.includes('pedágio')) {
+      const cat = t.includes('combustível') ? 'Combustível' : t.includes('pedágio') ? 'Pedágio' : t.includes('almoço') ? 'Alimentação' : 'Outros';
+      db.despesas.unshift({ id: Date.now(), cat, valor, desc: texto, data: hojeISO() });
+      salvarDB(); fb.innerText = 'Despesa ' + moeda(valor) + ' (' + cat + ') salva!'; inp.value = ''; return;
+    }
+    let empresa = 'Metais Perola', taxa = 10;
+    if (t.includes('3f')) { empresa = '3F Fechaduras'; taxa = taxaM ? Math.min(9, Math.max(4, Number(taxaM[1]))) : 5; }
+    else if (t.includes('loth')) { empresa = 'Metalúrgica Loth'; taxa = 5; }
+    else if (t.includes('altronic') || t.includes('altrônic')) { empresa = 'Altrônic'; taxa = 5; }
+    const cliente = t.includes('cliente ') ? texto.substring(t.indexOf('cliente ') + 8).trim() : 'Cliente Voz';
+    db.pedidos.unshift({ id: Date.now(), empresa, cliente, valor, taxa, comissao: valor*taxa/100, data: hojeISO(), dataFollowup: null, obs: 'Voz' });
+    salvarDB(); fb.innerText = 'Pedido ' + empresa + ' (' + moeda(valor) + ') salvo!'; inp.value = '';
+  }
+  function renderizarTudo() {
+    const mes = hojeISO().slice(0, 7), pMes = db.pedidos.filter(p => p.data.startsWith(mes)), dMes = db.despesas.filter(d => d.data.startsWith(mes));
+    const tV = pMes.reduce((s,p)=>s+p.valor,0), tC = pMes.reduce((s,p)=>s+p.comissao,0), tD = dMes.reduce((s,d)=>s+d.valor,0);
+    document.getElementById('kpiVendas').innerText = moeda(tV); document.getElementById('kpiComissao').innerText = moeda(tC);
+    document.getElementById('kpiDespesas').innerText = moeda(tD); document.getElementById('kpiLiquido').innerText = moeda(tC - tD);
+    document.getElementById('resumoEmpresas').innerHTML = ['Metais Perola','3F Fechaduras','Metalúrgica Loth','Altrônic'].map(e => {
+      const l = pMes.filter(p => p.empresa === e);
+      return '<div class="list-item"><div><strong>' + e + '</strong><br><span style="color:var(--muted);font-size:13px;">' + moeda(l.reduce((s,p)=>s+p.valor,0)) + '</span></div><strong style="color:var(--success);font-size:16px;">' + moeda(l.reduce((s,p)=>s+p.comissao,0)) + '</strong></div>';
+    }).join('');
+    const fUps = db.pedidos.filter(p => p.dataFollowup && p.dataFollowup <= hojeISO());
+    document.getElementById('listaAlertas').innerHTML = fUps.length ? fUps.map(f => '<div class="alert-box">Follow-up: <strong>' + f.cliente + '</strong> (' + f.empresa + ')</div>').join('') : '<span style="font-size:14px;color:var(--muted);">Nenhum vencido.</span>';
+    const filtro = document.getElementById('filtroEmpresa').value, pFilt = filtro === 'TODAS' ? db.pedidos : db.pedidos.filter(p => p.empresa === filtro);
+    document.getElementById('listaPedidos').innerHTML = pFilt.map(p => '<div class="list-item"><div><span class="tag">' + p.empresa + ' (' + p.taxa + '%)</span><div style="font-weight:800;font-size:16px;margin-top:4px;">' + p.cliente + '</div><div style="font-size:13px;color:var(--muted);">' + p.data + ' • ' + moeda(p.valor) + '</div></div><div style="text-align:right;"><strong style="color:var(--success);font-size:16px;">' + moeda(p.comissao) + '</strong><div style="margin-top:6px;"><button class="btn btn-outline btn-sm" onclick="enviarPedidoWhatsApp(' + p.id + ')">Whats</button> <button class="btn btn-outline btn-sm" style="color:var(--danger);" onclick="excluirPedido(' + p.id + ')">X</button></div></div></div>').join('');
+    const b = document.getElementById('buscaCliente').value.toLowerCase();
+    document.getElementById('listaClientes').innerHTML = db.clientes.filter(c => c.nome.toLowerCase().includes(b)).map(c => '<div class="list-item"><div><strong style="font-size:16px;">' + c.nome + '</strong><div style="font-size:13px;color:var(--muted);">' + c.cidade + '</div></div><div>' + (c.fone ? '<button class="btn btn-outline btn-sm" onclick="abrirWhatsCliente(\'' + c.fone + '\')">Whats</button> ' : '') + '<button class="btn btn-outline btn-sm" onclick="abrirMapaCliente(' + c.id + ')">Mapa</button></div></div>').join('');
+    document.getElementById('listaClientesDatalist').innerHTML = db.clientes.map(c => '<option value="' + c.nome + '">').join('');
+    document.getElementById('listaDespesas').innerHTML = db.despesas.map(d => '<div class="list-item"><div><strong style="font-size:15px;">' + d.cat + '</strong><br><span style="font-size:13px;color:var(--muted);">' + d.desc + ' (' + d.data + ')</span></div><strong style="color:var(--danger);font-size:16px;">' + moeda(d.valor) + '</strong></div>').join('');
+  }
+  function exportarBackup() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(db)], {type:'application/json'})); a.download = 'backup-rep.json'; a.click(); }
+  function exportarCSV() {
+    let csv = 'Data;Empresa;Cliente;Valor;Taxa;Comissao\n' + db.pedidos.map(p => p.data + ';' + p.empresa + ';' + p.cliente + ';' + p.valor + ';' + p.taxa + ';' + p.comissao).join('\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(["\uFEFF"+csv], {type:'text/csv'})); a.download = 'pedidos.csv'; a.click();
+  }
+  function importarBackup(e) { const r = new FileReader(); r.onload = ev => { db = JSON.parse(ev.target.result); salvarDB(); alert('Restaurado!'); }; r.readAsText(e.target.files[0]); }
+  renderizarTudo();
+    (function() {
+    document.querySelectorAll('nav').forEach(n => n.remove());
+    const barra = document.createElement('div');
+    barra.style.cssText = 'position:sticky;top:58px;z-index:999;background:#0a0a0c;border-bottom:1px solid #27272a;display:flex;gap:6px;padding:10px 12px;overflow-x:auto;';
+    const abas = [
+      { id: 'home', label: '🏠 Resumo' },
+      { id: 'pedidos', label: '💰 Pedidos' },
+      { id: 'clientes', label: '🏪 Clientes' },
+      { id: 'despesas', label: '⛽ Despesas' }
+    ];
+    abas.forEach((a, idx) => {
+      const b = document.createElement('button');
+      b.innerText = a.label;
+      b.style.cssText = 'flex:1;padding:10px 8px;border-radius:10px;border:1px solid #27272a;font-size:14px;font-weight:800;cursor:pointer;white-space:nowrap;' +
+        (idx === 0 ? 'background:#10b981;color:#050505;border-color:#10b981;' : 'background:#1c1c22;color:#f8fafc;');
+      b.onclick = function() {
+        document.querySelectorAll('.tab').forEach(t => t.style.display = 'none');
+        const alvo = document.getElementById('tab-' + a.id);
+        if (alvo) alvo.style.display = 'block';
+        barra.querySelectorAll('button').forEach(btn => {
+          btn.style.background = '#1c1c22';
+          btn.style.color = '#f8fafc';
+          btn.style.borderColor = '#27272a';
+        });
+        b.style.background = '#10b981';
+        b.style.color = '#050505';
+        b.style.borderColor = '#10b981';
+      };
+      barra.appendChild(b);
+    });
+    const header = document.querySelector('header');
+    if (header) header.insertAdjacentElement('afterend', barra);
+  })();
+  (function() {
+    const st = document.createElement('style');
+    st.innerHTML = '.menu-wrap{position:relative;display:inline-block;}' +
+      '.btn-dots{background:#1c1c22;border:1px solid #27272a;color:#fff;font-size:18px;font-weight:900;padding:4px 10px;border-radius:8px;cursor:pointer;line-height:1;}' +
+      '.drop-box{display:none;position:absolute;right:0;top:34px;background:#18181b;border:1px solid #3f3f46;border-radius:10px;min-width:135px;z-index:1000;box-shadow:0 8px 20px rgba(0,0,0,0.85);overflow:hidden;}' +
+      '.drop-box.open{display:block;}' +
+      '.drop-box button{width:100%;background:none;border:none;color:#f8fafc;padding:12px 14px;text-align:left;font-size:14px;font-weight:700;cursor:pointer;display:block;border-bottom:1px solid #27272a;}' +
+      '.drop-box button.del{color:#ef4444;}' +
+      '.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:2000;align-items:center;justify-content:center;padding:14px;overflow-y:auto;}' +
+      '.modal-bg.open{display:flex;}' +
+      '.modal-card{background:#121216;border:1px solid #3f3f46;border-radius:16px;padding:18px;width:100%;max-width:500px;max-height:90vh;overflow-y:auto;}';
+    document.head.appendChild(st);
+
+    const modal = document.createElement('div');
+    modal.id = 'modalEdicao';
+    modal.className = 'modal-bg';
+    modal.innerHTML = '<div class="modal-card"><h2 id="modalTitulo" style="margin-top:0;color:#10b981;">Editar</h2><div id="modalCorpo"></div></div>';
+    document.body.appendChild(modal);
+
+    window.fecharModal = function() { modal.classList.remove('open'); };
+
+    document.addEventListener('click', function(e) {
+      if (!e.target.classList.contains('btn-dots')) {
+        document.querySelectorAll('.drop-box').forEach(d => d.classList.remove('open'));
+      }
+    });
+
+    window.toggleMenuItem = function(id) {
+      const el = document.getElementById('drop-' + id);
+      const aberto = el && el.classList.contains('open');
+      document.querySelectorAll('.drop-box').forEach(d => d.classList.remove('open'));
+      if (el && !aberto) el.classList.add('open');
+    };
+
+    window.editarPedido = function(id) {
+      const p = db.pedidos.find(x => x.id === id);
+      if (!p) return;
+      document.getElementById('modalTitulo').innerText = '✏️ Editar Pedido';
+      document.getElementById('modalCorpo').innerHTML =
+        '<label>Representada</label><select id="edPedEmp" onchange="document.getElementById(\'edPedTaxaBox\').style.display=(this.value===\'3F Fechaduras\'?\'block\':\'none\')">' +
+        ['Metais Perola','3F Fechaduras','Metalúrgica Loth','Altrônic'].map(e => '<option value="'+e+'" '+(p.empresa===e?'selected':'')+'>'+e+'</option>').join('') +
+        '</select>' +
+        '<div id="edPedTaxaBox" style="display:'+(p.empresa==='3F Fechaduras'?'block':'none')+';"><label>Taxa 3F (%)</label>' +
+        '<select id="edPedTaxa">' + [4,5,6,7,8,9].map(t => '<option value="'+t+'" '+(p.taxa===t?'selected':'')+'>'+t+'%</option>').join('') + '</select></div>' +
+        '<label>Cliente</label><input type="text" id="edPedCli" value="' + p.cliente.replace(/"/g,'&quot;') + '" />' +
+        '<div class="grid-2"><div><label>Valor (R$)</label><input type="number" id="edPedVal" step="0.01" value="' + p.valor + '" /></div>' +
+        '<div><label>Data</label><input type="date" id="edPedData" value="' + p.data + '" /></div></div>' +
+        '<label>Observação</label><input type="text" id="edPedObs" value="' + (p.obs || '').replace(/"/g,'&quot;') + '" />' +
+        '<div class="grid-2"><button class="btn btn-outline" onclick="fecharModal()">Cancelar</button>' +
+        '<button class="btn btn-primary" onclick="salvarEdicaoPedido(' + id + ')">Salvar Alterações</button></div>';
+      modal.classList.add('open');
+    };
+
+    window.salvarEdicaoPedido = function(id) {
+      const p = db.pedidos.find(x => x.id === id);
+      if (!p) return;
+      p.empresa = document.getElementById('edPedEmp').value;
+      p.taxa = p.empresa === '3F Fechaduras' ? Number(document.getElementById('edPedTaxa').value) : (p.empresa === 'Metais Perola' ? 10 : 5);
+      p.cliente = document.getElementById('edPedCli').value.trim() || p.cliente;
+      p.valor = Number(document.getElementById('edPedVal').value) || p.valor;
+      p.comissao = p.valor * (p.taxa / 100);
+      p.data = document.getElementById('edPedData').value || p.data;
+      p.obs = document.getElementById('edPedObs').value.trim();
+      fecharModal(); salvarDB();
+    };
+
+    window.editarCliente = function(id) {
+      const c = db.clientes.find(x => x.id === id);
+      if (!c) return;
+      document.getElementById('modalTitulo').innerText = '✏️ Editar Cliente';
+      document.getElementById('modalCorpo').innerHTML =
+        '<label>Nome do Cliente / Loja</label><input type="text" id="edCliNome" value="' + c.nome.replace(/"/g,'&quot;') + '" />' +
+        '<div class="grid-2"><div><label>Cidade / Bairro</label><input type="text" id="edCliCid" value="' + (c.cidade || '').replace(/"/g,'&quot;') + '" /></div>' +
+        '<div><label>WhatsApp (com DDD)</label><input type="tel" id="edCliFone" value="' + (c.fone || '') + '" placeholder="41999999999" /></div></div>' +
+        '<label>Endereço Completo (para Rota)</label><input type="text" id="edCliEnd" value="' + (c.endereco || '').replace(/"/g,'&quot;') + '" placeholder="Rua, número, cidade" />' +
+        '<div class="grid-2"><button class="btn btn-outline" onclick="fecharModal()">Cancelar</button>' +
+        '<button class="btn btn-primary" onclick="salvarEdicaoCliente(' + id + ')">Salvar Cliente</button></div>';
+      modal.classList.add('open');
+    };
+
+    window.salvarEdicaoCliente = function(id) {
+      const c = db.clientes.find(x => x.id === id);
+      if (!c) return;
+      c.nome = document.getElementById('edCliNome').value.trim() || c.nome;
+      c.cidade = document.getElementById('edCliCid').value.trim();
+      c.fone = document.getElementById('edCliFone').value.replace(/\D/g, '');
+      c.endereco = document.getElementById('edCliEnd').value.trim();
+      fecharModal(); salvarDB();
+    };
+
+    window.excluirCliente = function(id) {
+      if (confirm('Excluir este cliente?')) { db.clientes = db.clientes.filter(c => c.id !== id); salvarDB(); }
+    };
+
+    window.editarDespesa = function(id) {
+      const d = db.despesas.find(x => x.id === id);
+      if (!d) return;
+      document.getElementById('modalTitulo').innerText = '✏️ Editar Despesa';
+      document.getElementById('modalCorpo').innerHTML =
+        '<label>Categoria</label><select id="edDespCat">' +
+        ['Combustível','Pedágio','Alimentação','Hospedagem','Manutenção','Outros'].map(c => '<option value="'+c+'" '+(d.cat===c?'selected':'')+'>'+c+'</option>').join('') +
+        '</select>' +
+        '<div class="grid-2"><div><label>Valor (R$)</label><input type="number" id="edDespVal" step="0.01" value="' + d.valor + '" /></div>' +
+        '<div><label>Data</label><input type="date" id="edDespData" value="' + d.data + '" /></div></div>' +
+        '<label>Descrição</label><input type="text" id="edDespDesc" value="' + (d.desc || '').replace(/"/g,'&quot;') + '" />' +
+        '<div class="grid-2"><button class="btn btn-outline" onclick="fecharModal()">Cancelar</button>' +
+        '<button class="btn btn-primary" onclick="salvarEdicaoDespesa(' + id + ')">Salvar Despesa</button></div>';
+      modal.classList.add('open');
+    };
+
+    window.salvarEdicaoDespesa = function(id) {
+      const d = db.despesas.find(x => x.id === id);
+      if (!d) return;
+      d.cat = document.getElementById('edDespCat').value;
+      d.valor = Number(document.getElementById('edDespVal').value) || d.valor;
+      d.data = document.getElementById('edDespData').value || d.data;
+      d.desc = document.getElementById('edDespDesc').value.trim();
+      fecharModal(); salvarDB();
+    };
+
+    window.excluirDespesa = function(id) {
+      if (confirm('Excluir esta despesa?')) { db.despesas = db.despesas.filter(d => d.id !== id); salvarDB(); }
+    };
+
+    const renderBase = window.renderizarTudo;
+    window.renderizarTudo = function() {
+      renderBase();
+      const filtro = document.getElementById('filtroEmpresa').value;
+      const pFilt = filtro === 'TODAS' ? db.pedidos : db.pedidos.filter(p => p.empresa === filtro);
+      document.getElementById('listaPedidos').innerHTML = pFilt.map(p =>
+        '<div class="list-item"><div><span class="tag">' + p.empresa + ' (' + p.taxa + '%)</span>' +
+        '<div style="font-weight:800;font-size:16px;margin-top:4px;">' + p.cliente + '</div>' +
+        '<div style="font-size:13px;color:var(--muted);">' + p.data + ' • ' + moeda(p.valor) + (p.obs ? ' • ' + p.obs : '') + '</div></div>' +
+        '<div style="text-align:right;display:flex;align-items:center;gap:8px;">' +
+        '<div><strong style="color:var(--success);font-size:16px;">' + moeda(p.comissao) + '</strong><br>' +
+        '<button class="btn btn-outline btn-sm" style="margin-top:4px;" onclick="enviarPedidoWhatsApp(' + p.id + ')">Whats</button></div>' +
+        '<div class="menu-wrap"><button class="btn-dots" onclick="toggleMenuItem(\'p' + p.id + '\')">⋮</button>' +
+        '<div id="drop-p' + p.id + '" class="drop-box">' +
+        '<button onclick="editarPedido(' + p.id + ')">✏️ Editar</button>' +
+        '<button class="del" onclick="excluirPedido(' + p.id + ')">🗑️ Excluir</button></div></div></div></div>'
+      ).join('');
+
+      const b = document.getElementById('buscaCliente').value.toLowerCase();
+      document.getElementById('listaClientes').innerHTML = db.clientes.filter(c => c.nome.toLowerCase().includes(b)).map(c =>
+        '<div class="list-item"><div><strong style="font-size:16px;">' + c.nome + '</strong>' +
+        '<div style="font-size:13px;color:var(--muted);">' + (c.cidade || 'Sem cidade') + (c.fone ? ' • ' + c.fone : '') + '</div></div>' +
+        '<div style="display:flex;align-items:center;gap:6px;">' +
+        (c.fone ? '<button class="btn btn-outline btn-sm" onclick="abrirWhatsCliente(\'' + c.fone + '\')">Whats</button>' : '') +
+        '<button class="btn btn-outline btn-sm" onclick="abrirMapaCliente(' + c.id + ')">Mapa</button>' +
+        '<div class="menu-wrap"><button class="btn-dots" onclick="toggleMenuItem(\'c' + c.id + '\')">⋮</button>' +
+        '<div id="drop-c' + c.id + '" class="drop-box">' +
+        '<button onclick="editarCliente(' + c.id + ')">✏️ Editar</button>' +
+        '<button class="del" onclick="excluirCliente(' + c.id + ')">🗑️ Excluir</button></div></div></div></div>'
+      ).join('');
+
+      document.getElementById('listaDespesas').innerHTML = db.despesas.map(d =>
+        '<div class="list-item"><div><strong style="font-size:15px;">' + d.cat + '</strong>' +
+        '<div style="font-size:13px;color:var(--muted);">' + (d.desc || '') + ' (' + d.data + ')</div></div>' +
+        '<div style="display:flex;align-items:center;gap:8px;">' +
+        '<strong style="color:var(--danger);font-size:16px;">' + moeda(d.valor) + '</strong>' +
+        '<div class="menu-wrap"><button class="btn-dots" onclick="toggleMenuItem(\'d' + d.id + '\')">⋮</button>' +
+        '<div id="drop-d' + d.id + '" class="drop-box">' +
+        '<button onclick="editarDespesa(' + d.id + ')">✏️ Editar</button>' +
+        '<button class="del" onclick="excluirDespesa(' + d.id + ')">🗑️ Excluir</button></div></div></div></div>'
+      ).join('');
+    };
+    renderizarTudo();
+  })();
+
+</script>
+</body>
+</html>
