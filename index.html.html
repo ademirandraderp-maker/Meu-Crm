@@ -511,11 +511,11 @@
     };
     renderizarTudo();
   })();
-  window.abrirMapaCliente = function(id) {
+    window.abrirMapaCliente = function(id) {
     const c = db.clientes.find(x => x.id === id);
     if (!c) return;
-    const textoBusca = [c.endereco, c.cidade].filter(Boolean).join(', ') || c.nome;
-    window.location.href = 'https:' + 'https://google.com' + encodeURIComponent(textoBusca);
+    const busca = [c.endereco, c.cidade].filter(Boolean).join(', ') || c.nome;
+    window.location.href = 'geo:0,0?q=' + encodeURIComponent(busca);
   };
 
 
