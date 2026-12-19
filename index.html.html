@@ -511,12 +511,18 @@
     };
     renderizarTudo();
   })();
-    window.abrirMapaCliente = function(id) {
-    const c = db.clientes.find(x => x.id === id);
-    if (!c) return;
-    const busca = [c.endereco, c.cidade].filter(Boolean).join(', ') || c.nome;
-    window.location.href = 'geo:0,0?q=' + encodeURIComponent(busca);
-  };
+  document.addEventListener('click', function(ev) {
+    if (ev.target && ev.target.innerText && ev.target.innerText.trim() === 'Mapa') {
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+      const item = ev.target.closest('.list-item');
+      const nome = item ? item.querySelector('strong').innerText.trim() : '';
+      const c = db.clientes.find(x => x.nome === nome);
+      const busca = c ? ([c.endereco, c.cidade].filter(Boolean).join(', ') || c.nome) : nome;
+      window.location.assign('geo:0,0?q=' + encodeURIComponent(busca));
+    }
+  }, true);
+
 
 
 </script>
